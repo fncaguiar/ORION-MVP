@@ -1,0 +1,63 @@
+﻿# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.dist/
+*.build/
+*.egg-info/
+
+# Nuitka
+build/
+*.dist/
+*.build/
+orion-backend.exe
+*.onefile-build/
+
+# Node
+node_modules/
+dist/
+build/
+*.local
+
+# Tauri
+target/
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Cache
+.cache/
+*.cache
+
+# Models (muito grandes)
+models/
+*.bin
+*.onnx
+
+# Test outputs
+test_*.py
+*_output.*

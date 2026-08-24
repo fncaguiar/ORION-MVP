@@ -1,0 +1,108 @@
+{
+  "build": {
+    "beforeBuildCommand": "./build.sh",
+    "beforeDevCommand": "npm run dev --prefix ../orion-frontend",
+    "devPath": "http://localhost:5173",
+    "distDir": "../orion-frontend/dist"
+  },
+  "package": {
+    "productName": "Orion",
+    "version": "1.0.0"
+  },
+  "tauri": {
+    "allowlist": {
+      "all": false,
+      "shell": {
+        "all": true,
+        "sidecar": true
+      },
+      "window": {
+        "all": true
+      },
+      "fs": {
+        "all": true,
+        "scope": ["$APPDATA/*", "$TEMP/*"]
+      },
+      "dialog": {
+        "all": true
+      },
+      "notification": {
+        "all": true
+      }
+    },
+    "bundle": {
+      "active": true,
+      "targets": ["msi"],
+      "icon": [
+        "icons/icon.ico",
+        "icons/icon.png"
+      ],
+      "identifier": "com.orion.assistant",
+      "publisher": "Orion AI",
+      "copyright": "2024 Orion AI",
+      "category": "Productivity",
+      "shortDescription": "Orion - Assistente de IA Pessoal",
+      "longDescription": "Orion é seu assistente de IA pessoal com memória persistente, agentes especializados e integração com ferramentas locais.",
+      "license": "MIT",
+      "resources": [],
+      "externalBin": [],
+      "deb": {
+        "depends": ["libwebkit2gtk-4.1-0", "libayatana-appindicator3-1", "librsvg2-common"]
+      },
+      "macOS": {
+        "entitlements": null,
+        "exceptionDomain": "",
+        "frameworks": [],
+        "minimumSystemVersion": "10.15",
+        "signingIdentity": null,
+        "providerShortName": null
+      },
+      "windows": {
+        "certificateThumbprint": "",
+        "digestAlgorithm": "sha256",
+        "timestampUrl": "http://timestamp.digicert.com",
+        "webviewInstallMode": {
+          "type": "downloadBootstrapper"
+        },
+        "allowDowngrades": false
+      }
+    },
+    "windows": [
+      {
+        "label": "main",
+        "title": "Orion",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "maximizable": true,
+        "minimizable": true,
+        "closable": true,
+        "focus": true,
+        "hiddenTitle": false,
+        "titleBarStyle": "Overlay",
+        "decorations": true,
+        "transparent": false,
+        "visible": true
+      ]
+    ],
+    "sidecar": [
+      {
+        "name": "orion-backend",
+        "path": "sidecar/orion-backend.exe"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: http://localhost:8000; connect-src 'self' http://localhost:8000 ws://localhost:8000 ws://127.0.0.1:8000;"
+    },
+    "updater": {
+      "active": true,
+      "endpoints": ["https://api.github.com/repos/seu-usuario/orion/releases"],
+      "dialog": true,
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IGtleSBpZCBvZiB0aGUgc2lnbmluZyBrZXk="
+    }
+  }
+}

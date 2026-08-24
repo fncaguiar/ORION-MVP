@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "orion-system-tools": {
+      "transport": "stdio",
+      "command": "C:/Users/fncag/Desktop/PROJETOS PYTHON/ORION/orion-mvp/venv/Scripts/python.exe",
+      "args": ["mcp_tools_server.py"],
+      "timeout": 30
+    }
+  }
+}

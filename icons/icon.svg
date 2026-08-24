@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00c8e8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#007acc;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Background circle -->
+  <circle cx="128" cy="128" r="120" fill="url(#grad)" />
+  <!-- Orion constellation lines -->
+  <g stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Belt stars -->
+    <circle cx="100" cy="128" r="8" fill="#ffffff" />
+    <circle cx="128" cy="120" r="8" fill="#ffffff" />
+    <circle cx="156" cy="132" r="8" fill="#ffffff" />
+    <!-- Belt line -->
+    <path d="M100,128 L128,120 L156,132" />
+    <!-- Shoulders -->
+    <circle cx="72" cy="96" r="6" fill="#ffffff" opacity="0.8" />
+    <circle cx="184" cy="88" r="6" fill="#ffffff" opacity="0.8" />
+    <!-- Legs -->
+    <circle cx="88" cy="168" r="6" fill="#ffffff" opacity="0.8" />
+    <circle cx="172" cy="172" r="6" fill="#ffffff" opacity="0.8" />
+    <!-- Constellation lines -->
+    <path d="M72,96 L100,128" stroke="#ffffff" stroke-width="2" opacity="0.6" />
+    <path d="M184,88 L156,132" stroke="#ffffff" stroke-width="2" opacity="0.6" />
+    <path d="M88,168 L100,128" stroke="#ffffff" stroke-width="2" opacity="0.6" />
+    <path d="M172,172 L156,132" stroke="#ffffff" stroke-width="2" opacity="0.6" />
+  </g>
+  <!-- Central glow -->
+  <circle cx="128" cy="128" r="20" fill="#ffffff" opacity="0.1" />
+</svg>

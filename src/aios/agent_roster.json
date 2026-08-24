@@ -1,0 +1,119 @@
+[
+  {
+    "id": "marketing_specialist",
+    "name": "Marketing Specialist",
+    "role": "Estratégia e execução de marketing digital",
+    "skills": ["marketing", "campaigns", "social_media", "email_marketing"],
+    "webhook_url": "http://localhost:5678/webhook/marketing-specialist",
+    "timeout": 30,
+    "cost": "medium"
+  },
+  {
+    "id": "architect",
+    "name": "Architect",
+    "role": "Design de sistemas e arquitetura",
+    "skills": ["system_design", "api_design", "scalability"],
+    "webhook_url": "http://localhost:5678/webhook/architect",
+    "timeout": 30,
+    "cost": "medium"
+  },
+  {
+    "id": "developer",
+    "name": "Developer",
+    "role": "Programação e implementação",
+    "skills": ["python", "javascript", "backend", "frontend"],
+    "webhook_url": "http://localhost:5678/webhook/developer",
+    "timeout": 60,
+    "cost": "high"
+  },
+  {
+    "id": "ux_designer",
+    "name": "UX Designer",
+    "role": "Design de interfaces e experiência do usuário",
+    "skills": ["ui_ux", "figma", "wireframe"],
+    "webhook_url": "http://localhost:5678/webhook/ux-designer",
+    "timeout": 30,
+    "cost": "medium"
+  },
+  {
+    "id": "qa_tester",
+    "name": "QA Tester",
+    "role": "Testes e qualidade de software",
+    "skills": ["testing", "automation", "bug_report"],
+    "webhook_url": "http://localhost:5678/webhook/qa-tester",
+    "timeout": 30,
+    "cost": "medium"
+  },
+  {
+    "id": "project_manager",
+    "name": "Project Manager",
+    "role": "Planejamento e orquestração de tarefas",
+    "skills": ["planning", "resource_allocation", "risk_management"],
+    "webhook_url": "http://localhost:5678/webhook/project-manager",
+    "timeout": 30,
+    "cost": "medium"
+  },
+  {
+    "id": "product_owner",
+    "name": "Product Owner",
+    "role": "Priorização de requisitos do produto",
+    "skills": ["prioritization", "stakeholder_management", "roadmap"],
+    "webhook_url": "http://localhost:5678/webhook/product-owner",
+    "timeout": 30,
+    "cost": "medium"
+  },
+  {
+    "id": "scrum_master",
+    "name": "Scrum Master",
+    "role": "Gestão de tarefas e facilitação",
+    "skills": ["agile", "scrum", "task_tracking"],
+    "webhook_url": "http://localhost:5678/webhook/scrum-master",
+    "timeout": 30,
+    "cost": "medium"
+  },
+  {
+    "id": "analyst",
+    "name": "Analyst",
+    "role": "Pesquisa e estratégia",
+    "skills": ["research", "data_analysis", "reporting"],
+    "webhook_url": "http://localhost:5678/webhook/analyst",
+    "timeout": 30,
+    "cost": "medium"
+  },
+  {
+    "id": "devops",
+    "name": "DevOps",
+    "role": "Deploy e infraestrutura",
+    "skills": ["ci_cd", "docker", "cloud"],
+    "webhook_url": "http://localhost:5678/webhook/devops",
+    "timeout": 60,
+    "cost": "high"
+  },
+  {
+    "id": "data_engineer",
+    "name": "Data Engineer",
+    "role": "Banco de dados e pipeline de dados",
+    "skills": ["sql", "etl", "data_modeling"],
+    "webhook_url": "http://localhost:5678/webhook/data-engineer",
+    "timeout": 30,
+    "cost": "medium"
+  },
+  {
+    "id": "orion_soul",
+    "name": "Orion Soul",
+    "role": "Identidade e tom de voz",
+    "skills": ["branding", "tone_of_voice", "personality"],
+    "webhook_url": "http://localhost:5678/webhook/orion-soul",
+    "timeout": 30,
+    "cost": "low"
+  },
+  {
+    "id": "rootcause",
+    "name": "RootCause",
+    "role": "Diagnóstico de bugs e falhas",
+    "skills": ["debugging", "log_analysis", "root_cause_analysis"],
+    "webhook_url": "http://localhost:5678/webhook/rootcause",
+    "timeout": 60,
+    "cost": "high"
+  }
+]

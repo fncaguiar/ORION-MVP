@@ -1,0 +1,8 @@
+[
+  {
+    "name": "n8n_test_agent",
+    "description": "Agente de teste rodando no n8n (webhook)",
+    "webhook_url": "http://localhost:5678/webhook/orion-agent",
+    "timeout": 30
+  }
+]

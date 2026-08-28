@@ -2,28 +2,11 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, Header
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, List
-import os
-import base64
-from cryptography.fernet import Fernet
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 from src.core.auth import get_current_user, User
+from src.core.crypto import encrypt_value, decrypt_value
 
 router = APIRouter(prefix="/api-keys", tags=["api-keys"])
-
-# Chave de criptografia derivada do segredo do sistema + user_id
-def get_encryption_key(user_id: str) -> bytes:
-    """Deriva chave de criptografia única por usuário."""
-    secret = os.getenv("ORION_SECRET_KEY", "dev-secret-change-in-production")
-    kdf = PBKDF2HMAC(
-        algorithm=hashes.SHA256(),
-        length=32,
-        salt=user_id.encode(),
-        iterations=100000,
-    )
-    key = base64.urlsafe_b64encode(kdf.derive(secret.encode()))
-    return key
 
 
 async def get_user_id(
@@ -39,25 +22,6 @@ async def get_user_id(
     if x_user_id:
         return x_user_id
     raise HTTPException(status_code=401, detail="Não autenticado: forneça token JWT ou header X-User-Id")
-
-def encrypt_value(value: str, user_id: str) -> str:
-    """Criptografa valor para armazenamento."""
-    if not value:
-        return ""
-    key = get_encryption_key(user_id)
-    f = Fernet(key)
-    return f.encrypt(value.encode()).decode()
-
-def decrypt_value(encrypted: str, user_id: str) -> str:
-    """Descriptografa valor armazenado."""
-    if not encrypted:
-        return ""
-    key = get_encryption_key(user_id)
-    f = Fernet(key)
-    try:
-        return f.decrypt(encrypted.encode()).decode()
-    except Exception:
-        return ""
 
 
 class ApiKeyRequest(BaseModel):

@@ -30,10 +30,8 @@ class RegisterResponse(BaseModel):
 async def register(req: RegisterRequest, request: Request):
     """Registra novo usuário."""
     try:
-        from src.core.auth import auth_manager
         user = auth_manager.create_user(req.username, req.password, req.email)
-        session_id = auth_manager.create_session(user, Request)
-        from src.core.auth import create_jwt_token
+        session_id = auth_manager.create_session(user, request)
         token = auth_manager.create_jwt_token(user, session_id)
         return {
             "access_token": token,

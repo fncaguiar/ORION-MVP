@@ -10,7 +10,6 @@ export default function LoginScreen({ onLogin }) {
     e.preventDefault();
     const name = username.trim();
     if (!name) { setError(t('login.error')); return; }
-    localStorage.setItem('orion_user', name);
     onLogin(name);
   };
 

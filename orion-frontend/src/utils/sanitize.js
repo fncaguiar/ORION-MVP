@@ -98,7 +98,8 @@ export function sanitizeHtml(html) {
           el.removeAttribute(attr.name);
         }
       });
-    });
+    }
+  });
   
   return doc.body.innerHTML;
 }

@@ -8,6 +8,7 @@ import shutil
 BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 DIST_DIR = os.path.join(BACKEND_DIR, "..", "dist", "sidecar")
 
+
 def main():
     print("==========================================")
     print("Building Orion Backend with Nuitka")
@@ -26,13 +27,16 @@ def main():
 
     # Create dist directory
     dist_dir = os.path.join(BACKEND_DIR, "..", "dist", "sidecar")
-    os.makedirs(d, exist_ok=True)
+    os.makedirs(dist_dir, exist_ok=True)
 
     # Copy source files
     src_dir = os.path.join(BACKEND_DIR, "..", "dist", "sidecar", "src")
     if os.path.exists(src_dir):
         shutil.rmtree(src_dir, ignore_errors=True)
-    shutil.copytree(os.path.join(BACKEND_DIR, "..", "src"), os.path.join(BACKEND_DIR, "..", "dist", "sidecar", "src"))
+    shutil.copytree(
+        os.path.join(BACKEND_DIR, "..", "src"),
+        os.path.join(BACKEND_DIR, "..", "dist", "sidecar", "src")
+    )
 
     # Nuitka command - run from project root
     project_root = os.path.join(BACKEND_DIR, "..")
@@ -45,24 +49,10 @@ def main():
         "--include-package=uvicorn",
         "--include-package=faster_whisper",
         "--include-package=httpx",
-        "--include-package=pydantic",
         "--include-package=sqlalchemy",
         "--include-package=chromadb",
-        "--include-package=sentence_transformers",
-        "--include-package=httpx",
-        "--include-package=pydantic_settings",
-        "--include-package=dotenv",
         "--include-package=aiosqlite",
         "--include-package=chromadb",
-        "--include-package=sentence_transformers",
-        "--include-package=httpx",
-        "--include-package=torch",
-        "--include-package=torchaudio",
-        "--include-package=transformers",
-        "--include-package=huggingface_hub",
-        "--include-package=tokenizers",
-        "--include-package=onnxruntime",
-        "--include-package=piper_tts",
         "--include-package=edge_tts",
         "--include-package=websockets",
         "--include-package=asyncio",
@@ -114,19 +104,18 @@ def main():
         "--include-package=regex",
         "--include-package=sacremoses",
         "--include-package=protobuf",
-        "--include-package=absl_py",
-        "--include-package=tensorboard",
-        "--include-package=google_auth_oauthlib",
-        "--include-package=google_auth",
-        "--include-package=oauthlib",
-        "--include-package=rsa",
-        "--include-package=pyasn1",
-        "--include-package=pyasn1_modules",
-        "--include-package=cachetools",
-        "--include-package=googleapis_common_protos",
-        "--include-package=grpcio",
-        "--include-package=protobuf",
         "--enable-plugin=multiprocessing",
+        "--nofollow-import-to=transformers*",
+        "--nofollow-import-to=tensorboard*",
+        "--nofollow-import-to=google*",
+        "--nofollow-import-to=grpc*",
+        "--nofollow-import-to=absl*",
+        "--nofollow-import-to=piper_tts*",
+        "--nofollow-import-to=pydantic*",
+        "--nofollow-import-to=torch*",
+        "--nofollow-import-to=torchaudio*",
+        "--nofollow-import-to=huggingface*",
+        "--module-parameter=torch-disable-jit=yes",
         "--lto=yes",
         "--jobs=4",
         "--output-dir=../dist/sidecar",
@@ -140,10 +129,10 @@ def main():
         "--windows-console-mode=disable",
         "main.py"
     ]
-    
+
     print("Compilando com Nuitka...")
     print("Comando:", " ".join(cmd[:5]) + " ... (truncated)")
-    
+
     try:
         result = subprocess.run(cmd, cwd=project_root, check=True, capture_output=False)
         print("\n==========================================")
@@ -154,6 +143,7 @@ def main():
     except subprocess.CalledProcessError as e:
         print(f"\nERRO: Falha na compilacao (exit code {e.returncode})")
         return False
+
 
 if __name__ == "__main__":
     success = main()

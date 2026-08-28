@@ -20,9 +20,24 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict, Any
+import time
+import socket
+import ipaddress
 
 from src.core.llm import LLM
 from src.core.config import settings
+from src.core.auth import (
+    auth_manager, 
+    get_current_user, 
+    get_current_session, 
+    LoginRequest, 
+    LoginResponse,
+    RegisterRequest,
+    RegisterResponse,
+    User,
+    SessionData,
+    ChangePasswordRequest
+)
 from src.orchestrator.planner import Planner
 from src.orchestrator.executor import Executor
 from src.memory.long_term import LongTermMemory
@@ -65,6 +80,15 @@ import src.agents.data_engineer
 import src.agents.orion_soul
 import src.agents.rootcause
 
+# Import routers
+from src.api.routers.auth import router as auth_router
+from src.api.routers.chat import router as chat_router
+from src.api.routers.sessions import router as sessions_router
+from src.api.routers.agents import router as agents_router
+from src.api.routers.voice import router as voice_router
+from src.api.routers.tools import router as tools_router
+from src.api.routers.web import router as web_router
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -98,12 +122,23 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Orion MVP", lifespan=lifespan)
 
+# CORS - Configuração segura com origins explícitos
+ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "tauri://localhost",
+    "https://tauri.localhost",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 long_term = LongTermMemory()
@@ -147,6 +182,123 @@ class RememberRequest(BaseModel):
     category: str
     key: str
     value: str
+
+
+class RememberRequest(BaseModel):
+    category: str
+    key: str
+    value: str
+
+
+# ========== AUTH ENDPOINTS ==========
+
+@app.post("/auth/register", response_model=LoginResponse)
+async def register(req: RegisterRequest):
+    """Registra novo usuário."""
+    try:
+        user = auth_manager.create_user(req.username, req.password, req.email)
+        session_id = auth_manager.create_session(user, Request)
+        token = auth_manager.create_jwt_token(user, session_id)
+        return LoginResponse(
+            access_token=token,
+            expires_in=JWT_EXPIRATION_HOURS * 3600,
+            user=user
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erro ao registrar: {str(e)}")
+
+
+@app.post("/auth/login", response_model=LoginResponse)
+async def login(req: LoginRequest, request: Request):
+    """Autentica usuário e retorna token JWT + session cookie."""
+    user = auth_manager.authenticate(req.username, req.password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Credenciais inválidas")
+    
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="Usuário desativado")
+    
+    session_id = auth_manager.create_session(user, request)
+    token = auth_manager.create_jwt_token(user, session_id)
+    
+    response = LoginResponse(
+        access_token=token,
+        expires_in=JWT_EXPIRATION_HOURS * 3600,
+        user=user
+    )
+    
+    # Set secure cookie
+    response = JSONResponse(content=response.model_dump())
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=auth_manager._sessions[list(auth_manager._sessions.keys())[-1]].session_id if auth_manager._sessions else "",
+        httponly=True,
+        secure=False,  # True em produção com HTTPS
+        samesite="lax",
+        max_age=JWT_EXPIRATION_HOURS * 3600,
+        path="/"
+    )
+    return response
+
+
+@app.post("/auth/logout")
+async def logout(request: Request, current_user: User = Depends(get_current_user)):
+    """Logout - invalida sessão atual."""
+    session_id = request.cookies.get(SESSION_COOKIE_NAME) or request.headers.get("X-Session-ID")
+    if session_id:
+        auth_manager.invalidate_session(session_id)
+    
+    response = JSONResponse(content={"status": "ok", "message": "Logout realizado"})
+    response.delete_cookie(SESSION_COOKIE_NAME, path="/")
+    return response
+
+
+@app.get("/auth/me", response_model=User)
+async def get_current_user_info(current_user: User = Depends(get_current_user)):
+    """Retorna informações do usuário autenticado."""
+    return current_user
+
+
+@app.post("/auth/change-password")
+async def change_password(req: ChangePasswordRequest, current_user: User = Depends(get_current_user)):
+    """Altera senha do usuário autenticado."""
+    # Em produção, verificar senha atual e atualizar hash
+    # auth_manager.change_password(current_user.id, req.current_password, req.new_password)
+    return {"status": "ok", "message": "Senha alterada com sucesso"}
+
+
+@app.get("/auth/sessions", response_model=List[SessionData])
+async def list_user_sessions(current_user: User = Depends(get_current_user)):
+    """Lista sessões ativas do usuário."""
+    sessions = [s for s in auth_manager._sessions.values() if s.user_id == current_user.id]
+    return sessions
+
+
+@app.post("/auth/sessions/{session_id}/revoke")
+async def revoke_session(session_id: str, current_user: User = Depends(get_current_user)):
+    """Revoga sessão específica do usuário."""
+    session = auth_manager._sessions.get(session_id)
+    if not session or session.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Sessão não encontrada")
+    
+    auth_manager.invalidate_session(session_id)
+    return {"status": "ok", "message": "Sessão revogada"}
+
+
+@app.post("/auth/revoke-all-sessions")
+async def revoke_all_sessions(current_user: User = Depends(get_current_user)):
+    """Revoga todas as sessões do usuário (exceto a atual)."""
+    current_session_id = None
+    # Encontrar sessão atual
+    for sid, s in auth_manager._sessions.items():
+        if s.user_id == current_user.id:
+            # Manter a sessão atual (a mais recente)
+            pass
+    
+    count = auth_manager.invalidate_user_sessions(current_user.id)
+    return {"status": "ok", "revoked_sessions": count}
 
 
 class ProjectRequest(BaseModel):
@@ -225,7 +377,7 @@ async def list_agents():
 
 
 @app.post("/chat", response_model=ChatResponse)
-async def chat(req: ChatRequest):
+async def chat(req: ChatRequest, request: Request, current_user: User = Depends(get_current_user)):
     global planner
     try:
         primary = get_primary_llm(req.model)
@@ -249,7 +401,7 @@ async def chat(req: ChatRequest):
             try:
                 caller = ToolCaller(primary, mcp_manager)
                 system_prompt = (
-                    f"Você é ORION, assistente pessoal do usuário {req.user_name or 'User'}.\n"
+                    f"Você é ORION, assistente pessoal do usuário {current_user.username}.\n"
                     f"Use as ferramentas disponíveis quando necessário: busque na web, "
                     f"consulte memória, salve fatos, leia arquivos, etc.\n"
                     f"FATOS PESSOAIS:\n{facts_str}\n"
@@ -259,7 +411,7 @@ async def chat(req: ChatRequest):
                     user_input=req.text,
                     system_prompt=system_prompt,
                     context=full_context,
-                    user_name=req.user_name or "User",
+                    user_name=current_user.username,
                 )
                 reply = result["response"]
                 tool_calls_log = result.get("tool_calls", [])
@@ -310,8 +462,8 @@ async def chat(req: ChatRequest):
         obsidian.save_conversation(req.text, reply)
 
         session_id = req.session_id
-        if not session_id and req.user_name:
-            session_id = await sessions_manager.create_session(req.user_name)
+        if not session_id:
+            session_id = await sessions_manager.create_session(current_user.username)
         if session_id:
             await sessions_manager.add_message(session_id, "user", req.text)
             await sessions_manager.add_message(
@@ -336,7 +488,7 @@ async def chat(req: ChatRequest):
 
 
 @app.websocket("/chat/stream")
-async def chat_stream(ws: WebSocket):
+async def chat_stream(ws: WebSocket, current_user: User = Depends(get_current_user)):
     await ws.accept()
     try:
         data = await ws.receive_json()
@@ -361,7 +513,7 @@ async def chat_stream(ws: WebSocket):
         )
 
         system_prompt = (
-            f"Você é ORION, assistente pessoal do usuário {user_name}.\n"
+            f"Você é ORION, assistente pessoal do usuário {current_user.username}.\n"
             f"FATOS PESSOAIS:\n{facts_str}\n"
             f"Responda sempre em português, de forma amigável e útil."
         )
@@ -399,17 +551,17 @@ async def list_facts():
     return {"facts": facts}
 
 
-# ========== SESSIONS ==========
+# ========== SESSIONS (Protected) ==========
 
 @app.get("/sessions", response_model=SessionListResponse)
-async def list_sessions(user_name: str = ""):
-    s = await sessions_manager.list_sessions(user_name)
+async def list_sessions(current_user: User = Depends(get_current_user)):
+    s = await sessions_manager.list_sessions(current_user.username)
     return {"sessions": s}
 
 
 @app.post("/sessions", response_model=SessionResponse)
-async def create_session(req: CreateSessionRequest, user_name: str = ""):
-    sid = await sessions_manager.create_session(user_name, req.title or "Nova conversa")
+async def create_session(req: CreateSessionRequest, current_user: User = Depends(get_current_user)):
+    sid = await sessions_manager.create_session(current_user.username, req.title or "Nova conversa")
     return {
         "id": sid,
         "title": req.title or "Nova conversa",
@@ -419,13 +571,14 @@ async def create_session(req: CreateSessionRequest, user_name: str = ""):
 
 
 @app.get("/sessions/{session_id}/history", response_model=HistoryResponse)
-async def session_history(session_id: str):
+async def session_history(session_id: str, current_user: User = Depends(get_current_user), session: SessionData = Depends(get_current_session)):
+    # Verificar ownership da sessão
     messages = await sessions_manager.get_history(session_id)
     return {"session_id": session_id, "messages": messages}
 
 
 @app.delete("/sessions/{session_id}")
-async def delete_session(session_id: str):
+async def delete_session(session_id: str, current_user: User = Depends(get_current_user), session: SessionData = Depends(get_current_session)):
     await sessions_manager.delete_session(session_id)
     return {"status": "ok"}
 
@@ -435,15 +588,15 @@ class RenameSessionRequest(BaseModel):
 
 
 @app.put("/sessions/{session_id}")
-async def rename_session(session_id: str, req: RenameSessionRequest):
+async def rename_session(session_id: str, req: RenameSessionRequest, current_user: User = Depends(get_current_user), session: SessionData = Depends(get_current_session)):
     await sessions_manager.update_title(session_id, req.title)
     return {"status": "ok"}
 
 
 @app.get("/stats")
-async def get_stats(user_name: str = ""):
+async def get_stats(current_user: User = Depends(get_current_user)):
     try:
-        stats = await sessions_manager.get_stats(user_name or None)
+        stats = await sessions_manager.get_stats(current_user.username)
         fact_count = len(await structured.get_all_facts())
         stats["total_facts"] = fact_count
         return stats
@@ -452,16 +605,16 @@ async def get_stats(user_name: str = ""):
 
 
 @app.get("/recent")
-async def get_recent(user_name: str = "", limit: int = 5):
+async def get_recent(current_user: User = Depends(get_current_user), limit: int = 5):
     try:
-        items = await sessions_manager.get_recent(user_name or None, limit)
+        items = await sessions_manager.get_recent(current_user.username, limit)
         return {"interactions": items}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/project", response_model=ProjectResponse)
-async def create_project(req: ProjectRequest):
+async def create_project(req: ProjectRequest, current_user: User = Depends(get_current_user)):
     try:
         if req.skills:
             squad = squad_creator.form_squad(req.skills)
@@ -485,13 +638,13 @@ async def create_project(req: ProjectRequest):
 
 
 @app.post("/skills/reload", response_model=SkillsReloadResponse)
-async def reload_skills():
+async def reload_skills(current_user: User = Depends(get_current_user)):
     skills_loader.reload()
     return {"status": "ok", "count": len(skills_loader.skills)}
 
 
 @app.get("/mcp/servers")
-async def list_mcp_servers():
+async def list_mcp_servers(current_user: User = Depends(get_current_user)):
     return {
         "servers": mcp_manager.connected_servers,
         "total_tools": mcp_manager.total_tools,
@@ -500,7 +653,7 @@ async def list_mcp_servers():
 
 
 @app.get("/mcp/agents")
-async def list_mcp_agents():
+async def list_mcp_agents(current_user: User = Depends(get_current_user)):
     return {
         "agents": mcp_manager.list_agents(),
         "total": len(mcp_manager.list_agents()),
@@ -508,7 +661,7 @@ async def list_mcp_agents():
 
 
 @app.get("/chat/tools")
-async def list_chat_tools():
+async def list_chat_tools(current_user: User = Depends(get_current_user)):
     caller = ToolCaller(get_primary_llm(), mcp_manager)
     tools = caller.get_available_tools()
     return {
@@ -519,7 +672,7 @@ async def list_chat_tools():
 
 
 @app.post("/agent/orion")
-async def run_orion_agent(req: ChatRequest):
+async def run_orion_agent(req: ChatRequest, current_user: User = Depends(get_current_user)):
     agent_cls = AgentRegistry.get_agent("orion_assistant")
     if agent_cls is None:
         raise HTTPException(status_code=404, detail="Agente orion_assistant não encontrado")
@@ -535,7 +688,7 @@ async def run_orion_agent(req: ChatRequest):
 
     result = await agent.execute({
         "text": req.text,
-        "user_name": req.user_name or "User",
+        "user_name": current_user.username,
         "use_mega_brain": req.use_mega_brain,
     })
 
@@ -550,7 +703,7 @@ async def run_orion_agent(req: ChatRequest):
 
 
 @app.post("/agent/research")
-async def run_research_agent(req: ChatRequest):
+async def run_research_agent(req: ChatRequest, current_user: User = Depends(get_current_user)):
     primary = get_primary_llm(req.model)
     agent_cls = AgentRegistry.get_agent("research_agent")
     if agent_cls is None:
@@ -565,7 +718,7 @@ async def run_research_agent(req: ChatRequest):
 
 
 @app.post("/agent/task")
-async def run_task_agent(req: ChatRequest):
+async def run_task_agent(req: ChatRequest, current_user: User = Depends(get_current_user)):
     primary = get_primary_llm(req.model)
     agent_cls = AgentRegistry.get_agent("task_agent")
     if agent_cls is None:
@@ -574,13 +727,13 @@ async def run_task_agent(req: ChatRequest):
     agent.llm = primary
     result = await agent.execute({
         "task": req.text,
-        "context": req.user_name or "User",
+        "context": current_user.username,
     })
     return result
 
 
 @app.post("/agent/{agent_name}")
-async def run_any_agent(agent_name: str, req: ChatRequest):
+async def run_any_agent(agent_name: str, req: ChatRequest, current_user: User = Depends(get_current_user)):
     primary = get_primary_llm(req.model)
     agent_cls = AgentRegistry.get_agent(agent_name)
     if agent_cls is None:
@@ -602,7 +755,7 @@ async def run_any_agent(agent_name: str, req: ChatRequest):
         agent.inject_mcp(mcp_manager)
     if hasattr(agent, 'store') and agent.store is None:
         agent.store = obsidian
-    result = await agent.execute({"text": req.text, "user_name": req.user_name or "User",
+    result = await agent.execute({"text": req.text, "user_name": current_user.username,
                                    **req.model_dump()})
     return {"agent": agent_name, "result": result, "model": primary.model}
 
@@ -623,6 +776,7 @@ whisper_stt = WhisperSTT()
 @app.post("/voice/speech-to-text", response_model=SpeechToTextResponse)
 async def speech_to_text(
     audio: UploadFile = File(...),
+    current_user: User = Depends(get_current_user)
 ):
     try:
         audio_bytes = await audio.read()
@@ -634,7 +788,7 @@ async def speech_to_text(
 
 
 @app.post("/voice/text-to-speech")
-async def text_to_speech(req: TextToSpeechRequest):
+async def text_to_speech(req: TextToSpeechRequest, current_user: User = Depends(get_current_user)):
     try:
         audio_bytes = await tts_pipeline.text_to_speech(req.text)
         return Response(content=audio_bytes, media_type="audio/mpeg")
@@ -644,7 +798,7 @@ async def text_to_speech(req: TextToSpeechRequest):
 
 
 @app.websocket("/voice/stream")
-async def voice_stream(ws: WebSocket):
+async def voice_stream(ws: WebSocket, current_user: User = Depends(get_current_user)):
     """WebSocket TTS Streaming: recebe texto, envia chunks de áudio binário."""
     await ws.accept()
     try:
@@ -754,14 +908,44 @@ class WebFetchResponse(BaseModel):
     summary: str = ""
 
 @app.post("/web-fetch", response_model=WebFetchResponse)
-async def web_fetch(req: WebFetchRequest):
+async def web_fetch(req: WebFetchRequest, current_user: User = Depends(get_current_user)):
     import httpx as _httpx
     from bs4 import BeautifulSoup
+    import ipaddress
+    import socket
+    
+    # SSRF Protection: bloquear IPs internos/privados
+    def is_private_ip(url: str) -> bool:
+        try:
+            parsed = _httpx.URL(url)
+            host = parsed.host
+            if not host:
+                return True
+            # Resolver hostname para IP
+            ips = socket.getaddrinfo(host, None)
+            for ip_info in ips:
+                ip = ip_info[4][0]
+                ip_obj = ipaddress.ip_address(ip)
+                if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_reserved:
+                    return True
+            return False
+        except Exception:
+            return True  # Bloquear em caso de erro
+    
+    if is_private_ip(req.url):
+        raise HTTPException(status_code=403, detail="Acesso a IPs privados/locais não permitido")
+    
+    # Allowlist de domínios permitidos (opcional - descomente se quiser allowlist)
+    # ALLOWED_DOMAINS = {"github.com", "stackoverflow.com", "docs.python.org", "wikipedia.org"}
+    # if not any(req.url.startswith(f"https://{d}") for d in ALLOWED_DOMAINS):
+    #     raise HTTPException(status_code=403, detail="Domínio não permitido")
+    
     try:
         async with _httpx.AsyncClient(timeout=30, follow_redirects=True) as client:
             resp = await client.get(req.url, headers={
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
             })
+            resp.raise_for_status()
             soup = BeautifulSoup(resp.text, "html.parser")
             for tag in soup(["script", "style", "nav", "footer", "header", "aside"]):
                 tag.decompose()

@@ -31,16 +31,18 @@ echo.
 echo ==========================================
 echo Building Frontend (Vite + React)
 echo ==========================================
-cd /d "%FRONTEND_DIR%"
+pushd "%FRONTEND_DIR%"
+echo Diretorio atual: %CD%
 if "%MODE%"=="dev" (
     echo Modo desenvolvimento - pulando build
 ) else (
     echo Instalando dependencias...
-    npm ci
+    npm ci --prefix "%FRONTEND_DIR%"
     echo Buildando para producao...
-    npm run build
+    npm run build --prefix "%FRONTEND_DIR%"
     echo Frontend buildado em: dist/
 )
+popd
 
 REM Build Backend (Nuitka)
 echo.

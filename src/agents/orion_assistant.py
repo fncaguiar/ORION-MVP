@@ -106,7 +106,7 @@ class OrionAssistant(Agent):
             response_text = f"Erro ao processar com tool calling: {e}. Tentando fallback..."
             try:
                 response_text = await self.llm.complete(
-                    f"{SYSTEM_SYSTEM}\n\nCONTEXTO:\n{context}\n\nUSUÁRIO: {user_input}\n\nResponda em português:"
+                    f"{SYSTEM_PROMPT}\n\nCONTEXTO:\n{context}\n\nUSUÁRIO: {user_input}\n\nResponda em português:"
                 )
             except Exception:
                 pass

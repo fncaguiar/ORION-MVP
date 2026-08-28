@@ -1,0 +1,149 @@
+<?xml version='1.0' encoding='utf8'?>
+<nuitka-compilation-report nuitka_version="4.1.3" nuitka_commercial_version="not installed" mode="standalone" completion="exception">
+  <exception exception_type="TypeError" exception_value="_path_isfile: path should be string, bytes, os.PathLike or integer, not NoneType">
+Traceback (most recent call last):
+  File "C:\Users\fncag\Desktop\PROJETOS PYTHON\ORION\orion-mvp\venv\Lib\site-packages\nuitka\MainControl.py", line 1385, in main
+    _main()
+  File "C:\Users\fncag\Desktop\PROJETOS PYTHON\ORION\orion-mvp\venv\Lib\site-packages\nuitka\MainControl.py", line 1203, in _main
+    main_module = _createMainModule()
+                  ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\fncag\Desktop\PROJETOS PYTHON\ORION\orion-mvp\venv\Lib\site-packages\nuitka\MainControl.py", line 312, in _createMainModule
+    scanIncludedPackage(package_name)
+  File "C:\Users\fncag\Desktop\PROJETOS PYTHON\ORION\orion-mvp\venv\Lib\site-packages\nuitka\importing\Recursion.py", line 704, in scanIncludedPackage
+    scanPluginPath(
+  File "C:\Users\fncag\Desktop\PROJETOS PYTHON\ORION\orion-mvp\venv\Lib\site-packages\nuitka\importing\Recursion.py", line 540, in scanPluginPath
+    if os.path.isfile(plugin_filename) or isPackageDir(plugin_filename):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: _path_isfile: path should be string, bytes, os.PathLike or integer, not NoneType
+</exception>
+  <performance>
+    <memory_usage name="after_launch" value="37330944" />
+  </performance>
+  <data_composer blob_size="None" />
+  <performance-totals>
+    <optimization-time pass="all" time="0.0000" module_count="0" />
+    <code-generation-time time="0.0000" module_count="0" />
+  </performance-totals>
+  <python_binary filename="orion-backend.exe" />
+  <command_line>
+    <option value="--standalone" />
+    <option value="--assume-yes-for-downloads" />
+    <option value="--follow-imports" />
+    <option value="--include-package=fastapi" />
+    <option value="--include-package=uvicorn" />
+    <option value="--include-package=faster_whisper" />
+    <option value="--include-package=httpx" />
+    <option value="--include-package=sqlalchemy" />
+    <option value="--include-package=chromadb" />
+    <option value="--include-package=aiosqlite" />
+    <option value="--include-package=chromadb" />
+    <option value="--include-package=edge_tts" />
+    <option value="--include-package=websockets" />
+    <option value="--include-package=asyncio" />
+    <option value="--include-package=json" />
+    <option value="--include-package=logging" />
+    <option value="--include-package=threading" />
+    <option value="--include-package=pathlib" />
+    <option value="--include-package=tempfile" />
+    <option value="--include-package=subprocess" />
+    <option value="--include-package=signal" />
+    <option value="--include-package=os" />
+    <option value="--include-package=sys" />
+    <option value="--include-package=json" />
+    <option value="--include-package=time" />
+    <option value="--include-package=datetime" />
+    <option value="--include-package=uuid" />
+    <option value="--include-package=hashlib" />
+    <option value="--include-package=base64" />
+    <option value="--include-package=mimetypes" />
+    <option value="--include-package=email" />
+    <option value="--include-package=urllib" />
+    <option value="--include-package=html" />
+    <option value="--include-package=re" />
+    <option value="--include-package=collections" />
+    <option value="--include-package=dataclasses" />
+    <option value="--include-package=typing" />
+    <option value="--include-package=enum" />
+    <option value="--include-package=itertools" />
+    <option value="--include-package=functools" />
+    <option value="--include-package=contextlib" />
+    <option value="--include-package=asyncio" />
+    <option value="--include-package=inspect" />
+    <option value="--include-package=importlib" />
+    <option value="--include-package=pkgutil" />
+    <option value="--include-package=importlib_metadata" />
+    <option value="--include-package=packaging" />
+    <option value="--include-package=certifi" />
+    <option value="--include-package=charset_normalizer" />
+    <option value="--include-package=idna" />
+    <option value="--include-package=urllib3" />
+    <option value="--include-package=sniffio" />
+    <option value="--include-package=anyio" />
+    <option value="--include-package=exceptiongroup" />
+    <option value="--include-package=click" />
+    <option value="--include-package=colorama" />
+    <option value="--include-package=tqdm" />
+    <option value="--include-package=requests" />
+    <option value="--include-package=filelock" />
+    <option value="--include-package=regex" />
+    <option value="--include-package=sacremoses" />
+    <option value="--include-package=protobuf" />
+    <option value="--enable-plugin=multiprocessing" />
+    <option value="--nofollow-import-to=transformers*" />
+    <option value="--nofollow-import-to=tensorboard*" />
+    <option value="--nofollow-import-to=google*" />
+    <option value="--nofollow-import-to=grpc*" />
+    <option value="--nofollow-import-to=absl*" />
+    <option value="--nofollow-import-to=piper_tts*" />
+    <option value="--nofollow-import-to=pydantic*" />
+    <option value="--nofollow-import-to=torch*" />
+    <option value="--nofollow-import-to=torchaudio*" />
+    <option value="--nofollow-import-to=huggingface*" />
+    <option value="--module-parameter=torch-disable-jit=yes" />
+    <option value="--lto=yes" />
+    <option value="--jobs=4" />
+    <option value="--output-dir=../dist/sidecar" />
+    <option value="--output-filename=orion-backend" />
+    <option value="--company-name=Orion AI" />
+    <option value="--product-name=Orion Backend" />
+    <option value="--file-version=1.0.0.0" />
+    <option value="--product-version=1.0.0.0" />
+    <option value="--copyright=2024 Orion AI" />
+    <option value="--windows-uac-admin" />
+    <option value="--windows-console-mode=disable" />
+    <option value="main.py" />
+  </command_line>
+  <plugins>
+    <plugin name="anti-bloat" user_enabled="no" />
+    <plugin name="data-files" user_enabled="no" />
+    <plugin name="delvewheel" user_enabled="no" />
+    <plugin name="dll-files" user_enabled="no" />
+    <plugin name="gevent" user_enabled="no" />
+    <plugin name="gi" user_enabled="no" />
+    <plugin name="glfw" user_enabled="no" />
+    <plugin name="implicit-imports" user_enabled="no" />
+    <plugin name="kivy" user_enabled="no" />
+    <plugin name="matplotlib" user_enabled="no" />
+    <plugin name="multiprocessing" user_enabled="no" />
+    <plugin name="options-nanny" user_enabled="no" />
+    <plugin name="pbr-compat" user_enabled="no" />
+    <plugin name="pkg-resources" user_enabled="no" />
+    <plugin name="playwright" user_enabled="no" />
+    <plugin name="pywebview" user_enabled="no" />
+    <plugin name="spacy" user_enabled="no" />
+    <plugin name="torch-jit" user_enabled="no" />
+    <plugin name="transformers" user_enabled="no" />
+  </plugins>
+  <distributions />
+  <python python_exe="${sys.prefix}\Scripts\python.exe" python_flavor="CPython Official" python_version="3.12.10" os_name="Windows" os_release="10" arch_name="x86_64" filesystem_encoding="utf-8">
+    <search_path>
+      <path value="${cwd}" />
+      <path value="${sys.real_prefix}\DLLs" />
+      <path value="${sys.real_prefix}\Lib" />
+      <path value="${sys.real_prefix}" />
+      <path value="${sys.prefix}" />
+      <path value="${sys.prefix}\Lib\site-packages" />
+    </search_path>
+  </python>
+  <output run_filename="~\Desktop\PROJETOS PYTHON\ORION\dist\sidecar\main.dist\orion-backend.exe" />
+</nuitka-compilation-report>
